@@ -9,7 +9,7 @@
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
     <style>
         body { font-family: 'JetBrains Mono', monospace; background-color: #030712; color: #f3f4f6; }
-        
+
         .cyber-card {
             background: rgba(10, 16, 31, 0.85);
             backdrop-filter: blur(16px);
@@ -19,6 +19,8 @@
 
         .glow-cyan { text-shadow: 0 0 10px rgba(0, 240, 255, 0.5); }
         .glow-green { text-shadow: 0 0 10px rgba(0, 255, 102, 0.5); }
+        .glow-red { text-shadow: 0 0 10px rgba(255, 51, 85, 0.5); }
+        .glow-orange { text-shadow: 0 0 10px rgba(255, 165, 0, 0.6); }
 
         .pill-active {
             background-color: rgba(0, 240, 255, 0.15) !important;
@@ -39,9 +41,242 @@
             transform: translateY(-1px);
         }
 
+        /* YouTube Red abort button */
+        .abort-button {
+            background: rgba(255, 0, 0, 0.12);
+            border: 1px solid rgba(255, 0, 0, 0.4);
+            color: #ff0000;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 0 15px rgba(255, 0, 0, 0.05);
+        }
+        .abort-button:hover {
+            background: rgba(255, 0, 0, 0.25);
+            border-color: #ff0000;
+            box-shadow: 0 0 30px rgba(255, 0, 0, 0.3);
+            transform: translateY(-1px);
+            color: #ff0000;
+        }
+        .abort-button:active {
+            transform: translateY(0px);
+        }
+        .glow-youtube-red {
+            text-shadow: 0 0 15px rgba(255, 0, 0, 0.4);
+        }
+
         ::-webkit-scrollbar { height: 4px; width: 6px; }
         ::-webkit-scrollbar-track { background: #030712; }
         ::-webkit-scrollbar-thumb { background: #00f0ff; border-radius: 3px; }
+
+        /* --- Progress Modal: circular ring --- */
+        #ringProgress {
+            transition: stroke-dashoffset 0.6s cubic-bezier(0.4, 0, 0.2, 1), stroke 0.4s ease;
+        }
+
+        /* Continuous aesthetic "engine active" spinner */
+        #activitySpin {
+            transform-origin: 100px 100px;
+            animation: spinActivity 2.2s linear infinite;
+        }
+        @keyframes spinActivity {
+            from { transform: rotate(0deg); }
+            to   { transform: rotate(360deg); }
+        }
+        .spin-paused { animation-play-state: paused; }
+
+        @keyframes modalFadeIn {
+            from { opacity: 0; transform: scale(0.96) translateY(-10px); }
+            to   { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        #crackModalPanel { 
+            animation: modalFadeIn 0.35s cubic-bezier(0.4, 0, 0.2, 1); 
+        }
+
+        @keyframes ringStartPulse {
+            0%   { transform: scale(1); filter: drop-shadow(0 0 0 rgba(0, 240, 255, 0)); }
+            40%  { transform: scale(1.08); filter: drop-shadow(0 0 25px rgba(0, 240, 255, 0.6)); }
+            70%  { transform: scale(0.98); }
+            100% { transform: scale(1); filter: drop-shadow(0 0 0 rgba(0, 240, 255, 0)); }
+        }
+        .ring-start-pulse { animation: ringStartPulse 0.7s ease-out; }
+
+        /* Database search animation - pulsing dots */
+        .db-search-dot {
+            width: 10px; height: 10px; border-radius: 9999px;
+            display: inline-block; animation: dbPulse 1.2s ease-in-out infinite;
+        }
+        .db-search-dot:nth-child(1) { background: #00ff66; animation-delay: 0s; }
+        .db-search-dot:nth-child(2) { background: #00ff66; animation-delay: 0.2s; }
+        .db-search-dot:nth-child(3) { background: #00ff66; animation-delay: 0.4s; }
+        @keyframes dbPulse {
+            0%, 80%, 100% { transform: scale(0.6); opacity: 0.3; }
+            40%           { transform: scale(1.2); opacity: 1; }
+        }
+
+        /* Database icon pulse */
+        @keyframes iconPulse {
+            0%, 100% { transform: scale(1); opacity: 0.7; }
+            50% { transform: scale(1.1); opacity: 1; }
+        }
+        .db-icon-pulse {
+            animation: iconPulse 1.5s ease-in-out infinite;
+        }
+
+        /* Glitch text effect for not found */
+        @keyframes glitch {
+            0% { transform: translate(0); text-shadow: 2px 0 red, -2px 0 cyan; }
+            25% { transform: translate(-2px, 1px); text-shadow: -2px 0 red, 2px 0 cyan; }
+            50% { transform: translate(2px, -1px); text-shadow: 2px 0 red, -2px 0 cyan; }
+            75% { transform: translate(-1px, 2px); text-shadow: -2px 0 red, 2px 0 cyan; }
+            100% { transform: translate(0); text-shadow: 0 0 20px rgba(255, 51, 85, 0.3); }
+        }
+        .glitch-text {
+            animation: glitch 0.4s ease-in-out 4;
+        }
+
+        /* Warmup dots */
+        .warmup-dot {
+            width: 9px; height: 9px; border-radius: 9999px; 
+            background: #00f0ff;
+            display: inline-block; 
+            animation: warmupBounce 1s ease-in-out infinite;
+            box-shadow: 0 0 10px rgba(0, 240, 255, 0.3);
+        }
+        .warmup-dot:nth-child(2) { animation-delay: 0.15s; }
+        .warmup-dot:nth-child(3) { animation-delay: 0.3s; }
+        @keyframes warmupBounce {
+            0%, 80%, 100% { transform: translateY(0); opacity: 0.4; }
+            40%           { transform: translateY(-7px); opacity: 1; }
+        }
+
+        /* Number counter animation - smooth count up with pop */
+        @keyframes countPop {
+            0% { transform: scale(0.8); opacity: 0.4; }
+            40% { transform: scale(1.15); opacity: 1; }
+            70% { transform: scale(0.95); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .count-pop {
+            animation: countPop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        /* Center text container */
+        .center-text-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            width: 100%;
+            max-width: 100%;
+            overflow: hidden;
+        }
+
+        /* Fix for number going out of bounds */
+        #ringAttemptsDigital {
+            font-size: 2rem;
+            max-width: 100%;
+            word-break: break-all;
+            line-height: 1.2;
+        }
+
+        @media (max-width: 640px) {
+            #ringAttemptsDigital {
+                font-size: 1.5rem;
+            }
+        }
+
+        @media (max-width: 400px) {
+            #ringAttemptsDigital {
+                font-size: 1.2rem;
+            }
+        }
+
+        /* Success glow */
+        @keyframes successGlow {
+            0%, 100% { box-shadow: 0 0 20px rgba(0, 255, 102, 0.2); }
+            50% { box-shadow: 0 0 40px rgba(0, 255, 102, 0.6); }
+        }
+        .success-glow {
+            animation: successGlow 1s ease-in-out 3;
+        }
+
+        /* === Pop-up effects outside the circle === */
+        
+        /* Floating particles outside the ring */
+        @keyframes floatParticleOuter {
+            0% { transform: translateY(0) scale(1); opacity: 0; }
+            20% { opacity: 1; }
+            80% { opacity: 1; }
+            100% { transform: translateY(-60px) scale(0); opacity: 0; }
+        }
+        .particle-outer {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            pointer-events: none;
+            animation: floatParticleOuter 3s ease-out infinite;
+        }
+        .particle-outer:nth-child(1) { background: #00f0ff; left: 10%; top: 20%; animation-delay: 0s; box-shadow: 0 0 10px rgba(0, 240, 255, 0.8); }
+        .particle-outer:nth-child(2) { background: #00ff66; right: 10%; top: 15%; animation-delay: 0.6s; box-shadow: 0 0 10px rgba(0, 255, 102, 0.8); }
+        .particle-outer:nth-child(3) { background: #ff3355; left: 15%; bottom: 25%; animation-delay: 1.2s; box-shadow: 0 0 10px rgba(255, 51, 85, 0.8); }
+        .particle-outer:nth-child(4) { background: #00f0ff; right: 15%; bottom: 20%; animation-delay: 1.8s; box-shadow: 0 0 10px rgba(0, 240, 255, 0.8); }
+        .particle-outer:nth-child(5) { background: #ff3355; left: 50%; top: 5%; animation-delay: 0.3s; box-shadow: 0 0 10px rgba(255, 51, 85, 0.8); }
+        .particle-outer:nth-child(6) { background: #00ff66; left: 5%; top: 50%; animation-delay: 0.9s; box-shadow: 0 0 10px rgba(0, 255, 102, 0.8); }
+        .particle-outer:nth-child(7) { background: #00f0ff; right: 5%; top: 50%; animation-delay: 1.5s; box-shadow: 0 0 10px rgba(0, 240, 255, 0.8); }
+        .particle-outer:nth-child(8) { background: #ff3355; left: 50%; bottom: 5%; animation-delay: 2.1s; box-shadow: 0 0 10px rgba(255, 51, 85, 0.8); }
+
+        /* Status badge pop */
+        @keyframes badgePop {
+            0% { transform: scale(0.5) rotate(-10deg); opacity: 0; }
+            60% { transform: scale(1.2) rotate(2deg); opacity: 1; }
+            100% { transform: scale(1) rotate(0deg); opacity: 1; }
+        }
+        .badge-pop {
+            animation: badgePop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        /* Corner accent glows (subtle) */
+        @keyframes cornerGlow {
+            0%, 100% { opacity: 0.2; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.1); }
+        }
+        .corner-glow {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            pointer-events: none;
+            border-radius: 50%;
+            filter: blur(20px);
+            animation: cornerGlow 3s ease-in-out infinite;
+        }
+        .corner-glow:nth-child(1) { background: rgba(0, 240, 255, 0.3); top: 10px; left: 10px; animation-delay: 0s; }
+        .corner-glow:nth-child(2) { background: rgba(0, 255, 102, 0.3); top: 10px; right: 10px; animation-delay: 0.7s; }
+        .corner-glow:nth-child(3) { background: rgba(255, 51, 85, 0.3); bottom: 10px; left: 10px; animation-delay: 1.4s; }
+        .corner-glow:nth-child(4) { background: rgba(0, 240, 255, 0.3); bottom: 10px; right: 10px; animation-delay: 2.1s; }
+
+        /* Container for outer effects */
+        .ring-outer-effects {
+            position: absolute;
+            inset: -30px;
+            pointer-events: none;
+            overflow: visible;
+        }
+
+        /* Heading style - matching CRACKHEX main heading */
+        .engine-heading {
+            font-size: 1.2rem;
+            font-weight: 900;
+            letter-spacing: 0.2em;
+            color: #00f0ff;
+            text-shadow: 0 0 10px rgba(0, 240, 255, 0.5);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Hide status badge when empty */
+        #modalStateLabel.hidden-badge {
+            display: none !important;
+        }
     </style>
 </head>
 <body class="min-h-screen flex flex-col justify-between p-4 md:p-8 max-w-5xl mx-auto">
@@ -54,12 +289,12 @@
                 <img src="logo.png" alt="CrackHex Logo" class="w-16 h-16 md:w-20 md:h-20 object-contain drop-shadow-[0_0_12px_rgba(0,240,255,0.4)]">
                 <div>
                     <h1 class="text-3xl md:text-4xl font-black text-white tracking-wider glow-cyan">
-                        CRACKHEX 
+                        CRACKHEX
                         <span class="text-xs text-green-400 font-normal border border-green-500/40 px-2 py-0.5 rounded ml-2 align-middle">v2.0 PRO</span>
                     </h1>
                 </div>
             </div>
-            
+
             <div class="flex items-center space-x-6 text-xs text-gray-400 font-mono">
                 <div class="flex items-center space-x-2">
                     <span class="w-2.5 h-2.5 rounded-full bg-green-400 animate-ping"></span>
@@ -80,12 +315,12 @@
                         <span class="inline-block w-3 h-3 rounded-full bg-green-400 animate-ping"></span>
                         <span class="text-xs font-bold uppercase tracking-widest text-green-400 glow-green">Target Password Recovered</span>
                     </div>
-                    
+
                     <div class="flex flex-wrap items-center gap-4 pt-1">
                         <span id="heroPlaintext" class="text-3xl md:text-4xl font-black text-white tracking-wider bg-green-500/10 px-5 py-2 rounded-xl border border-green-500/40 glow-green select-all">
                             --
                         </span>
-                        
+
                         <button onclick="copyToClipboard()" id="copyBtn" class="flex items-center gap-2 bg-gray-900 hover:bg-gray-800 text-cyan-400 border border-cyan-500/50 px-4 py-2.5 rounded-xl text-xs font-bold transition duration-200">
                             <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
@@ -122,14 +357,14 @@
 
         <!-- MAIN FORM DASHBOARD -->
         <main class="cyber-card rounded-2xl p-6 md:p-8 space-y-8">
-            
+
             <!-- 1. Target Hash Input -->
             <div class="space-y-3">
                 <div class="flex justify-between items-center">
                     <label class="text-xs font-bold text-cyan-400 uppercase tracking-widest glow-cyan">Target Hash String</label>
                     <span class="text-[10px] text-gray-500">Supports MD5, SHA-256, Bcrypt, NTLM, Argon2, Drupal 7 & Crypt</span>
                 </div>
-                <input id="hashInput" type="text" placeholder="Paste target hash string here..." 
+                <input id="hashInput" type="text" placeholder="Paste target hash string here..."
                        class="w-full bg-black/80 border-2 border-gray-800 p-5 text-base md:text-lg rounded-xl text-green-400 placeholder-gray-600 focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20 focus:outline-none font-mono transition">
             </div>
 
@@ -164,7 +399,7 @@
                         <div class="font-bold text-sm">RockYou Wordlist Sweep</div>
                         <div class="text-xs opacity-70">Sequential pass over complete rockyou.txt dictionary</div>
                     </button>
-                    
+
                     <button onclick="selectMode(1)" id="tabMode1" class="p-4 rounded-xl border border-gray-800 bg-black/50 text-gray-400 hover:text-cyan-400 text-left transition space-y-1">
                         <div class="font-bold text-sm">Filtered Wordlist</div>
                         <div class="text-xs opacity-70">Filter RockYou wordlist by exact length or prefix</div>
@@ -179,10 +414,10 @@
 
             <!-- Dynamic Filter Controls -->
             <div id="filterContainer" class="hidden border-t border-gray-800 pt-6 space-y-4 transition">
-                
+
                 <div id="customWordsBox" class="hidden space-y-2">
                     <label class="block text-xs font-bold text-gray-300">Target Seed Words</label>
-                    <input id="customWords" type="text" placeholder="Enter seed words separated by commas (e.g. iloveyou, admin, 2026)" 
+                    <input id="customWords" type="text" placeholder="Enter seed words separated by commas (e.g. iloveyou, admin, 2026)"
                            class="w-full bg-black/80 border border-gray-800 p-3.5 text-sm rounded-xl text-green-400 focus:border-cyan-400 focus:outline-none">
                 </div>
 
@@ -208,33 +443,111 @@
                 </div>
             </div>
 
-            <!-- Action & Progress Section -->
+            <!-- Action Section -->
             <div class="space-y-4 pt-4 border-t border-gray-800">
-                
-                <div class="flex gap-3">
-                    <button onclick="executeCrack()" id="crackBtn" class="cyber-button flex-grow py-4 rounded-xl font-bold text-sm tracking-widest text-cyan-300 flex justify-center items-center gap-2 uppercase glow-cyan">
-                        Crack Password
-                    </button>
-                    
-                    <button onclick="cancelTask()" id="cancelBtn" class="hidden bg-red-950/60 hover:bg-red-900 border border-red-500/50 text-red-300 px-6 py-4 rounded-xl font-bold text-xs tracking-wider transition">
-                        Cancel Task
-                    </button>
-                </div>
-
-                <!-- Live Progress Indicator -->
-                <div id="progressBox" class="hidden cyber-card rounded-xl p-4 space-y-2 border-gray-800">
-                    <div class="flex justify-between items-center text-xs">
-                        <span id="statusMessage" class="font-bold text-cyan-400">Initializing Task...</span>
-                        <span id="attemptCount" class="text-green-400 font-bold">0 Evaluations</span>
-                    </div>
-                    <div class="w-full bg-black/80 rounded-full h-2 overflow-hidden border border-gray-800">
-                        <div id="progressBar" class="bg-cyan-400 h-full rounded-full transition-all duration-300 w-full animate-pulse"></div>
-                    </div>
-                </div>
+                <button onclick="executeCrack()" id="crackBtn" class="cyber-button w-full py-4 rounded-xl font-bold text-sm tracking-widest text-cyan-300 flex justify-center items-center gap-2 uppercase glow-cyan">
+                    Crack Password
+                </button>
 
                 <div id="errorMessage" class="hidden p-4 rounded-xl bg-red-950/40 border border-red-500/30 text-red-400 text-xs text-center font-bold"></div>
             </div>
         </main>
+    </div>
+
+    <!-- ================= CRACKING PROGRESS MODAL ================= -->
+    <div id="crackModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md">
+        <div id="crackModalPanel" class="cyber-card rounded-2xl w-full max-w-md p-6 md:p-8 space-y-7 relative overflow-visible" style="background: rgba(10, 16, 31, 0.92);">
+
+            <!-- Outer effects container -->
+            <div class="ring-outer-effects">
+                <!-- Floating particles -->
+                <div class="particle-outer"></div>
+                <div class="particle-outer"></div>
+                <div class="particle-outer"></div>
+                <div class="particle-outer"></div>
+                <div class="particle-outer"></div>
+                <div class="particle-outer"></div>
+                <div class="particle-outer"></div>
+                <div class="particle-outer"></div>
+                
+                <!-- Corner glows -->
+                <div class="corner-glow"></div>
+                <div class="corner-glow"></div>
+                <div class="corner-glow"></div>
+                <div class="corner-glow"></div>
+            </div>
+
+            <div class="text-center space-y-1.5 relative z-10">
+                <div class="engine-heading glow-cyan">PASSWORD CRACKING ENGINE</div>
+                <div id="modalPhaseText" class="text-[11px] text-gray-500 px-2">Querying hash database for an instant match...</div>
+                <div id="dbTimerText" class="text-[10px] text-gray-600 font-bold">&nbsp;</div>
+            </div>
+
+            <!-- Circular progress ring -->
+            <div id="ringWrapper" class="relative flex justify-center items-center">
+                <svg viewBox="0 0 200 200" class="w-60 h-60 md:w-64 md:h-64 relative z-10">
+                    <!-- static track -->
+                    <circle cx="100" cy="100" r="82" fill="none" stroke="#111827" stroke-width="12"/>
+
+                    <!-- continuous "engine active" spinner -->
+                    <g id="activitySpin">
+                        <circle cx="100" cy="100" r="95" fill="none" stroke="#00f0ff" stroke-width="2.5"
+                                stroke-linecap="round" pathLength="100" stroke-dasharray="6 94" opacity="0.55"/>
+                    </g>
+
+                    <!-- real progress ring -->
+                    <circle id="ringProgress" cx="100" cy="100" r="82" fill="none" stroke="#00f0ff" stroke-width="12"
+                            stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"
+                            transform="rotate(-90 100 100)"/>
+                </svg>
+
+                <!-- Center content container -->
+                <div class="absolute inset-0 flex flex-col items-center justify-center text-center px-6 z-20">
+                    <div id="centerContent" class="center-text-container">
+                        <!-- Database search animation -->
+                        <div id="dbSearchContainer" class="flex flex-col items-center gap-2">
+                            <div class="flex items-center gap-2 db-icon-pulse">
+                                <svg class="w-6 h-6 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4"/>
+                                </svg>
+                                <span class="text-sm font-bold text-green-400 glow-green">FINDING IN DATABASE</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="db-search-dot"></span>
+                                <span class="db-search-dot"></span>
+                                <span class="db-search-dot"></span>
+                            </div>
+                        </div>
+                        
+                        <!-- Not found animation -->
+                        <div id="dbNotFoundContainer" class="hidden flex flex-col items-center gap-1">
+                            <span id="dbNotFoundText" class="text-xl font-black text-red-500 glow-red glitch-text">NOT FOUND</span>
+                            <span class="text-[10px] text-gray-500">Initiating cracking engine...</span>
+                            <div class="flex items-center gap-2">
+                                <div class="warmup-dot"></div>
+                                <div class="warmup-dot"></div>
+                                <div class="warmup-dot"></div>
+                            </div>
+                        </div>
+                        
+                        <!-- Attempt counter -->
+                        <div id="attemptsContainer" class="hidden flex flex-col items-center w-full px-2">
+                            <span id="ringAttemptsDigital" class="text-3xl md:text-4xl font-black text-white glow-cyan tracking-wider text-center w-full break-words">--</span>
+                            <span class="text-[9px] font-bold text-gray-400 uppercase tracking-widest mt-1">Combinations Tested</span>
+                            <span id="ringRate" class="text-[10px] text-cyan-400 font-bold mt-2 h-4">&nbsp;</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-center relative z-10">
+                <span id="modalStateLabel" class="text-[10px] px-3 py-1.5 rounded-full border border-gray-700 text-gray-400 font-bold uppercase tracking-wide transition hidden-badge">Standby</span>
+            </div>
+
+            <button onclick="cancelTask()" class="abort-button w-full py-4 rounded-xl font-bold text-sm tracking-widest uppercase transition duration-200 relative z-10 glow-youtube-red">
+                Abort Cracking
+            </button>
+        </div>
     </div>
 
     <script>
@@ -242,6 +555,21 @@
         let selectedAlgo = "";
         let currentFilterType = 0;
         let activeStreamController = null;
+
+        // progress ring state
+        const RING_MAX_ATTEMPTS = 3000000;
+        const RING_DANGER_THRESHOLD = 1000000; // 10 lakh (1,000,000)
+        let gaugePhaseStarted = false;
+        let lastProgressCount = 0;
+        let lastProgressTime = null;
+        let dbTimerInterval = null;
+        let dbStartTime = null;
+        let dbSearchTimedOut = false;
+        let currentDisplayedCount = 0;
+
+        const COLOR_NORMAL = '#00f0ff';
+        const COLOR_DANGER = '#ff3355';
+        const COLOR_FOUND  = '#00ff66';
 
         const algoList = ['', 'MD5', 'LM', 'NTLM', 'MD4', 'BCRYPT', 'SHA256', 'SHA1', 'SHA512', 'MD5-CRYPT', 'SHA256-CRYPT', 'SHA512-CRYPT', 'ARGON2', 'DRUPAL-7'];
 
@@ -303,13 +631,216 @@
             });
         }
 
+        // ---------- Modal helpers ----------
+
+        function openModal(phaseText) {
+            document.getElementById('crackModal').classList.remove('hidden');
+            document.getElementById('modalPhaseText').innerText = phaseText;
+            showDatabaseSearch();
+            startDbTimer();
+        }
+
+        function closeModal() {
+            document.getElementById('crackModal').classList.add('hidden');
+            stopDbTimer();
+        }
+
+        function startDbTimer() {
+            stopDbTimer();
+            dbSearchTimedOut = false;
+            dbStartTime = performance.now();
+            const el = document.getElementById('dbTimerText');
+            el.innerText = 'Elapsed: 0.0s';
+            dbTimerInterval = setInterval(() => {
+                const elapsed = ((performance.now() - dbStartTime) / 1000).toFixed(1);
+                el.innerText = `Elapsed: ${elapsed}s`;
+                
+                if (parseFloat(elapsed) > 5 && !dbSearchTimedOut && !gaugePhaseStarted) {
+                    dbSearchTimedOut = true;
+                    showDatabaseNotFound();
+                }
+            }, 100);
+        }
+
+        function stopDbTimer() {
+            if (dbTimerInterval) {
+                clearInterval(dbTimerInterval);
+                dbTimerInterval = null;
+            }
+        }
+
+        function showDatabaseSearch() {
+            document.getElementById('dbSearchContainer').classList.remove('hidden');
+            document.getElementById('dbNotFoundContainer').classList.add('hidden');
+            document.getElementById('attemptsContainer').classList.add('hidden');
+            document.getElementById('ringAttemptsDigital').innerText = '--';
+            document.getElementById('ringRate').innerHTML = '&nbsp;';
+        }
+
+        function showDatabaseNotFound() {
+            document.getElementById('dbSearchContainer').classList.add('hidden');
+            document.getElementById('dbNotFoundContainer').classList.remove('hidden');
+            document.getElementById('attemptsContainer').classList.add('hidden');
+            const notFoundText = document.getElementById('dbNotFoundText');
+            notFoundText.classList.remove('glitch-text');
+            void notFoundText.offsetWidth;
+            notFoundText.classList.add('glitch-text');
+        }
+
+        function showAttemptsCounter() {
+            document.getElementById('dbSearchContainer').classList.add('hidden');
+            document.getElementById('dbNotFoundContainer').classList.add('hidden');
+            document.getElementById('attemptsContainer').classList.remove('hidden');
+        }
+
+        function setModalState(label, cls) {
+            const el = document.getElementById('modalStateLabel');
+            
+            if (!label || label === '') {
+                // Hide the badge when there's no label
+                el.classList.add('hidden-badge');
+                el.innerText = '';
+            } else {
+                // Show the badge with the label
+                el.classList.remove('hidden-badge');
+                el.innerText = label;
+                el.className = `text-[10px] px-3 py-1.5 rounded-full border font-bold uppercase tracking-wide transition ${cls}`;
+                // Add badge pop animation
+                el.classList.remove('badge-pop');
+                void el.offsetWidth;
+                el.classList.add('badge-pop');
+            }
+        }
+
+        function resetRing() {
+            gaugePhaseStarted = false;
+            lastProgressCount = 0;
+            lastProgressTime = null;
+            dbSearchTimedOut = false;
+            currentDisplayedCount = 0;
+
+            const ring = document.getElementById('ringProgress');
+            ring.style.strokeDashoffset = 100;
+            ring.style.stroke = COLOR_NORMAL;
+
+            document.getElementById('ringRate').innerHTML = '&nbsp;';
+            document.getElementById('dbTimerText').innerHTML = '&nbsp;';
+            document.getElementById('activitySpin').classList.remove('spin-paused');
+            setModalState('', 'border-gray-700 text-gray-400');
+            
+            showDatabaseSearch();
+        }
+
+        // Smooth number counting animation with pop effect
+        function animateCountTo(target) {
+            const digital = document.getElementById('ringAttemptsDigital');
+            const start = currentDisplayedCount;
+            const duration = 400;
+            const startTime = performance.now();
+            
+            digital.classList.remove('count-pop');
+            void digital.offsetWidth;
+            
+            function updateCount(currentTime) {
+                const elapsed = currentTime - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                const eased = 1 - Math.pow(1 - progress, 3);
+                const current = Math.round(start + (target - start) * eased);
+                
+                if (current !== parseInt(digital.innerText.replace(/,/g, ''))) {
+                    digital.innerText = current.toLocaleString();
+                    if (progress < 1 || current === target) {
+                        digital.classList.add('count-pop');
+                    }
+                }
+                
+                if (progress < 1) {
+                    requestAnimationFrame(updateCount);
+                } else {
+                    currentDisplayedCount = target;
+                    digital.innerText = target.toLocaleString();
+                    digital.classList.remove('count-pop');
+                    void digital.offsetWidth;
+                    digital.classList.add('count-pop');
+                }
+            }
+            
+            requestAnimationFrame(updateCount);
+        }
+
+        function updateRing(attempts, options = {}) {
+            const { found = false, statusText = null } = options;
+
+            const ring = document.getElementById('ringProgress');
+            const rateEl = document.getElementById('ringRate');
+
+            showAttemptsCounter();
+
+            if (attempts !== currentDisplayedCount) {
+                animateCountTo(attempts);
+            }
+
+            const pct = Math.min(attempts / RING_MAX_ATTEMPTS, 1);
+
+            let color = COLOR_NORMAL;
+            let label = '';
+            let cls = 'border-gray-700 text-gray-400';
+            
+            if (found) {
+                color = COLOR_FOUND;
+                label = 'Match Found';
+                cls = 'border-green-500/50 text-green-400 glow-green';
+            } else if (attempts >= RING_DANGER_THRESHOLD) {
+                color = COLOR_DANGER;
+                // No label - badge stays hidden even in danger state
+                label = '';
+                cls = 'border-gray-700 text-gray-400';
+                // Apply red glow to the number
+                document.getElementById('ringAttemptsDigital').classList.add('glow-red');
+                document.getElementById('ringAttemptsDigital').classList.remove('glow-cyan');
+            } else {
+                // Normal state
+                label = '';
+                cls = 'border-gray-700 text-gray-400';
+                document.getElementById('ringAttemptsDigital').classList.remove('glow-red');
+                document.getElementById('ringAttemptsDigital').classList.add('glow-cyan');
+            }
+
+            ring.style.strokeDashoffset = 100 - pct * 100;
+            ring.style.stroke = color;
+            setModalState(label, cls);
+
+            const now = performance.now();
+            if (lastProgressTime !== null && attempts > lastProgressCount) {
+                const deltaCount = attempts - lastProgressCount;
+                const deltaSec = (now - lastProgressTime) / 1000;
+                if (deltaSec > 0) {
+                    const rate = Math.round(deltaCount / deltaSec);
+                    rateEl.innerText = `${rate.toLocaleString()} / sec`;
+                }
+            }
+            lastProgressCount = attempts;
+            lastProgressTime = now;
+
+            if (found) {
+                document.getElementById('activitySpin').classList.add('spin-paused');
+                document.getElementById('ringWrapper').classList.add('success-glow');
+                setTimeout(() => {
+                    document.getElementById('ringWrapper').classList.remove('success-glow');
+                }, 3000);
+            }
+
+            if (statusText) {
+                document.getElementById('modalPhaseText').innerText = cleanSystemMessage(statusText);
+            }
+        }
+
         function cancelTask() {
             if (activeStreamController) {
                 activeStreamController.abort();
                 activeStreamController = null;
             }
-            document.getElementById('progressBox').classList.add('hidden');
-            document.getElementById('cancelBtn').classList.add('hidden');
+            closeModal();
             const errorMessage = document.getElementById('errorMessage');
             errorMessage.innerText = "Task cancelled by user. Ready for next input.";
             errorMessage.classList.remove('hidden');
@@ -317,10 +848,6 @@
 
         async function executeCrack() {
             const hashVal = document.getElementById('hashInput').value.trim();
-            const progressBox = document.getElementById('progressBox');
-            const cancelBtn = document.getElementById('cancelBtn');
-            const statusMessage = document.getElementById('statusMessage');
-            const attemptCount = document.getElementById('attemptCount');
             const resultHeroCard = document.getElementById('resultHeroCard');
             const errorMessage = document.getElementById('errorMessage');
 
@@ -337,10 +864,8 @@
 
             errorMessage.classList.add('hidden');
             resultHeroCard.classList.add('hidden');
-            progressBox.classList.remove('hidden');
-            cancelBtn.classList.remove('hidden');
-            statusMessage.innerText = "Connecting to API Stream...";
-            attemptCount.innerText = "0 Evaluations";
+            resetRing();
+            openModal('Querying hash database for an instant match...');
 
             const payload = {
                 hash_value: hashVal,
@@ -371,62 +896,97 @@
                     const lines = chunk.split('\n');
 
                     for (let line of lines) {
-                        if (line.startsWith('data: ')) {
-                            const event = JSON.parse(line.replace('data: ', ''));
-                            
-                            if (event.status === "info" || event.status === "progress") {
-                                statusMessage.innerText = cleanSystemMessage(event.message);
+                        if (!line.startsWith('data: ')) continue;
+                        const event = JSON.parse(line.replace('data: ', ''));
+
+                        if (event.data && event.data.plaintext) {
+                            const isCached = !!event.data.cached;
+
+                            if (isCached) {
+                                closeModal();
+                            } else {
+                                updateRing(event.data.attempts || 0, { found: true, statusText: 'Match located — verifying combination...' });
+                                await new Promise(r => setTimeout(r, 450));
+                                closeModal();
                             }
 
-                            if (event.message.includes("Tested") || event.message.includes("candidates")) {
-                                const match = event.message.match(/(?:Tested|Checked)\s+([\d,]+)/i);
-                                if (match) attemptCount.innerText = `${match[1]} Evaluations`;
-                            }
+                            document.getElementById('heroPlaintext').innerText = event.data.plaintext;
+                            document.getElementById('heroAlgo').innerText = event.data.algo || 'N/A';
+                            document.getElementById('heroAttempts').innerText = event.data.attempts ? event.data.attempts.toLocaleString() : '1 (Database Cache)';
+                            document.getElementById('heroTime').innerText = event.data.time ? `${event.data.time}s` : 'Instant';
+                            document.getElementById('heroHash').innerText = hashVal;
+                            document.getElementById('heroHash').title = hashVal;
+                            document.getElementById('heroSource').innerText = isCached ? 'Database Cache Match' : 'Wordlist Match';
 
-                            if (event.data && event.data.plaintext) {
-                                document.getElementById('heroPlaintext').innerText = event.data.plaintext;
-                                document.getElementById('heroAlgo').innerText = event.data.algo || 'N/A';
-                                document.getElementById('heroAttempts').innerText = event.data.attempts ? event.data.attempts.toLocaleString() : '1 (Database Cache)';
-                                document.getElementById('heroTime').innerText = event.data.time ? `${event.data.time}s` : 'Instant';
-                                document.getElementById('heroHash').innerText = hashVal;
-                                document.getElementById('heroHash').title = hashVal;
-                                document.getElementById('heroSource').innerText = event.data.cached ? 'Database Cache Match' : 'Wordlist Match';
-                                
-                                resultHeroCard.classList.remove('hidden');
-                                progressBox.classList.add('hidden');
-                                cancelBtn.classList.add('hidden');
-                                activeStreamController = null;
-                                window.scrollTo({ top: 0, behavior: 'smooth' });
-                            }
+                            resultHeroCard.classList.remove('hidden');
+                            activeStreamController = null;
+                            window.scrollTo({ top: 0, behavior: 'smooth' });
+                            continue;
+                        }
 
-                            if (event.status === "failed") {
-                                progressBox.classList.add('hidden');
-                                cancelBtn.classList.add('hidden');
-                                activeStreamController = null;
-                                errorMessage.innerText = "Exhausted all candidates. Password not found in specified parameters.";
-                                errorMessage.classList.remove('hidden');
-                            } else if (event.status === "error") {
-                                progressBox.classList.add('hidden');
-                                cancelBtn.classList.add('hidden');
-                                activeStreamController = null;
-                                errorMessage.innerText = cleanSystemMessage(event.message);
-                                errorMessage.classList.remove('hidden');
-                            }
+                        if (event.status === "info" && event.message && event.message.startsWith("Executing target evaluation")) {
+                            gaugePhaseStarted = true;
+                            stopDbTimer();
+                            document.getElementById('dbTimerText').innerHTML = '&nbsp;';
+                            document.getElementById('ringAttemptsDigital').innerText = '0';
+                            currentDisplayedCount = 0;
+                            setModalState('Searching', 'border-cyan-700 text-cyan-400');
+                            document.getElementById('modalPhaseText').innerText = cleanSystemMessage(event.message);
+
+                            showAttemptsCounter();
+
+                            const wrapper = document.getElementById('ringWrapper');
+                            wrapper.classList.remove('ring-start-pulse');
+                            void wrapper.offsetWidth;
+                            wrapper.classList.add('ring-start-pulse');
+                            continue;
+                        }
+
+                        if (event.status === "error") {
+                            closeModal();
+                            activeStreamController = null;
+                            errorMessage.innerText = cleanSystemMessage(event.message);
+                            errorMessage.classList.remove('hidden');
+                            continue;
+                        }
+
+                        const match = event.message && event.message.match(/(?:Tested|Checked)\s+([\d,]+)/i);
+                        if (match) {
+                            const attempts = parseInt(match[1].replace(/,/g, ''), 10) || 0;
+                            gaugePhaseStarted = true;
+                            updateRing(attempts, { statusText: event.message });
+                            continue;
+                        }
+
+                        if (event.status === "failed") {
+                            closeModal();
+                            activeStreamController = null;
+                            errorMessage.innerText = "Exhausted all combinations. Password not found in specified parameters.";
+                            errorMessage.classList.remove('hidden');
                         }
                     }
                 }
             } catch (err) {
                 if (err.name === 'AbortError') {
-                    // Task was manually cancelled via AbortController
                     return;
                 }
-                progressBox.classList.add('hidden');
-                cancelBtn.classList.add('hidden');
+                closeModal();
                 activeStreamController = null;
                 errorMessage.innerText = "API Service Unreachable. Please verify that backend server (app.py) is running.";
                 errorMessage.classList.remove('hidden');
             }
         }
+
+        // ===== ENTER KEY FUNCTIONALITY =====
+        document.addEventListener('DOMContentLoaded', function() {
+            const hashInput = document.getElementById('hashInput');
+            hashInput.addEventListener('keydown', function(event) {
+                if (event.key === 'Enter') {
+                    event.preventDefault();
+                    executeCrack();
+                }
+            });
+        });
     </script>
 </body>
 </html>
